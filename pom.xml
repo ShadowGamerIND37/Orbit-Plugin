@@ -51,9 +51,15 @@
     </build>
 
     <repositories>
+        <!-- Official Spigot repository (serves both releases and snapshots). -->
         <repository>
             <id>spigotmc-repo</id>
-            <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
+            <url>https://hub.spigotmc.org/nexus/content/groups/public/</url>
+        </repository>
+        <!-- Same artifacts, used as a fallback if hub.spigotmc.org is unreachable. -->
+        <repository>
+            <id>spigotmc-repo-mirror</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
     </repositories>
 
