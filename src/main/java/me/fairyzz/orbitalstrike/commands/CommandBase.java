@@ -13,6 +13,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +21,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -61,6 +63,16 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
         return null;
     }
 
+    /**
+     * Whether a key-activated player automatically satisfies {@link #extraPermission()}.
+     *
+     * <p>True for normal commands (activation is meant to unlock the whole suite) and
+     * false for staff-only tooling such as {@code /obadmin} or {@code /essential setrod}.
+     */
+    protected boolean activationGrantsPermission() {
+        return true;
+    }
+
     protected boolean playerOnly() {
         return true;
     }
@@ -82,7 +94,8 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
             return true;
         }
         String perm = extraPermission();
-        if (perm != null && !sender.hasPermission(perm) && !plugin.getAccess().isStaff(sender)) {
+        if (perm != null && !sender.hasPermission(perm) && !plugin.getAccess().isStaff(sender)
+                && !(activationGrantsPermission() && plugin.getAccess().hasAccess(sender))) {
             Msg.send(sender, "§cYou don't have permission to use §f" + usage() + "§c.");
             return true;
         }
@@ -100,7 +113,9 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
     @Override
     public final List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!plugin.getAccess().hasAccess(sender)) return Collections.emptyList();
-        if (extraPermission() != null && !sender.hasPermission(extraPermission()) && !plugin.getAccess().isStaff(sender)) {
+        if (extraPermission() != null && !sender.hasPermission(extraPermission())
+                && !plugin.getAccess().isStaff(sender)
+                && !(activationGrantsPermission() && plugin.getAccess().hasAccess(sender))) {
             return Collections.emptyList();
         }
         List<String> out = tab(sender, args);
@@ -154,8 +169,17 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
         return Arrays.asList(STRIKE_TYPES).contains(type);
     }
 
-    /** Gives a rod, or a coordinate-based item for stasis/totem. */
-    protected void giveItem(CommandSender sender, Player target, String type, String[] args, int coordIndex, boolean viaGive) {
+    /**
+     * Gives a rod, or a coordinate-bound item for stasis/totem.
+     *
+     * @param leftover tokens that followed the strike type inside this sub-command
+     *                 (empty for {@code /essential nuke}, {@code x y z} for
+     *                 {@code /essential stasis x y z}); the dispatcher already
+     *                 removed the sub-command name, so no offset maths is needed
+     * @param prefix   literal command prefix used in usage messages, for example
+     *                 {@code /essential nuke} or {@code /essential give <player> nuke}
+     */
+    protected void giveItem(CommandSender sender, Player target, String type, String[] leftover, String prefix) {
         if (!isKnownStrike(type)) {
             Msg.send(sender, "§cUnknown strike type: §f" + type);
             return;
@@ -164,16 +188,20 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
             Msg.send(sender, "§cThat strike is disabled in the config.");
             return;
         }
-        if (!COORD_TYPES.contains(type)) {
-            if (viaGive && args.length != 3) {
-                Msg.send(sender, "§7Usage: §f/essential give <player> " + type);
+
+        boolean coords = COORD_TYPES.contains(type);
+
+        if (!coords) {
+            if (leftover != null && leftover.length > 0) {
+                Msg.send(sender, "§7Usage: §f" + prefix);
                 return;
             }
-            if (!viaGive && args.length != 1) {
-                Msg.send(sender, "§7Usage: §f/essential " + type);
+            ItemStack rod = rodFactory.create(type);
+            if (rod == null) {
+                Msg.send(sender, "\u00a7cCould not create that item.");
                 return;
             }
-            target.getInventory().addItem(rodFactory.create(type));
+            giveOrDrop(target, rod);
             if (sender != target) {
                 Msg.send(sender, "§aGave a §f" + Msg.pretty(type) + " §arod to §f" + target.getName() + "§a.");
             } else {
@@ -182,37 +210,45 @@ public abstract class CommandBase implements CommandExecutor, TabCompleter {
             return;
         }
 
-        // coordinate strikes
-        if (args.length != coordIndex + 3) {
-            Msg.send(sender, "§7Usage: §f" + coordUsage(viaGive, type));
+        if (leftover == null || leftover.length != 3) {
+            Msg.send(sender, "§7Usage: §f" + prefix + " <x> <y> <z>");
             return;
         }
         try {
-            double x = Double.parseDouble(args[coordIndex]);
-            double y = Double.parseDouble(args[coordIndex + 1]);
-            double z = Double.parseDouble(args[coordIndex + 2]);
-            Location from = target == null ? null : target.getLocation();
+            double x = Double.parseDouble(leftover[0]);
+            double y = Double.parseDouble(leftover[1]);
+            double z = Double.parseDouble(leftover[2]);
+            Location from = target.getLocation();
             if (type.equals("totem")) {
                 totemStasis.give(target, x, y, z);
             } else {
+                ItemStack stasis = stasisStrike.create(x, y, z);
+                if (stasis == null) {
+                    Msg.send(sender, "\u00a7cCould not create that item.");
+                    return;
+                }
                 stasisStrike.storeLocation(target.getUniqueId(), new Location(target.getWorld(), x, y, z));
-                target.getInventory().addItem(stasisStrike.create(x, y, z));
+                giveOrDrop(target, stasis);
             }
             if (sender != target) {
                 Msg.send(sender, "§aGave §f" + Msg.pretty(type) + " §acoordinates to §f" + target.getName()
                         + " §8(§f" + fmt(x) + " " + fmt(y) + " " + fmt(z) + "§8)");
             } else {
                 Msg.send(sender, "§aBound §f" + Msg.pretty(type) + " §ato §f" + fmt(x) + " " + fmt(y) + " " + fmt(z)
-                        + (from == null ? "" : " §8in §f" + from.getWorld().getName()) + "§a.");
+                        + (from == null || from.getWorld() == null ? "" : " §8in §f" + from.getWorld().getName()) + "§a.");
             }
         } catch (NumberFormatException e) {
             Msg.send(sender, "§cInvalid coordinates.");
         }
     }
 
-    protected String coordUsage(boolean viaGive, String type) {
-        return viaGive ? "/essential give <player> " + type + " <x> <y> <z>"
-                       : "/essential " + type + " <x> <y> <z>";
+    /** Adds to the inventory, dropping anything that does not fit instead of losing it. */
+    protected void giveOrDrop(Player target, ItemStack item) {
+        if (item == null) return;
+        Map<Integer, ItemStack> leftover = target.getInventory().addItem(item);
+        for (Map.Entry<Integer, ItemStack> entry : leftover.entrySet()) {
+            target.getWorld().dropItemNaturally(target.getLocation(), entry.getValue());
+        }
     }
 
     private static String fmt(double value) {

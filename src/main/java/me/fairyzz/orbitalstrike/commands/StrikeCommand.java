@@ -1,17 +1,20 @@
 package me.fairyzz.orbitalstrike.commands;
 
 import me.fairyzz.orbitalstrike.OrbitalStrikePlugin;
+import me.fairyzz.orbitalstrike.util.Msg;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
- * {@code /essential <strike>} — hands the player the matching strike rod
- * (identical to the old {@code /orbital <strike>} behaviour).
+ * {@code /essential <strike>} — hands the player the matching strike rod.
  *
- * <p>Use {@code /essential fire <strike>} to cast instantly.
+ * <p>The dispatcher removes the strike name from the argument array, so anything left
+ * in {@code args} belongs to this strike (only {@code stasis} and {@code totem} take
+ * {@code x y z}).
+ *
+ * <p>Use {@code /essential fire <strike>} to cast instantly instead.
  */
 public class StrikeCommand extends CommandBase {
 
@@ -24,7 +27,9 @@ public class StrikeCommand extends CommandBase {
 
     @Override
     public String describe() {
-        return "Receive a " + type + " rod";
+        return COORD_TYPES.contains(type)
+                ? "Bind a " + type + " item to coordinates"
+                : "Receive a " + type + " rod";
     }
 
     @Override
@@ -36,14 +41,16 @@ public class StrikeCommand extends CommandBase {
 
     @Override
     protected List<String> tab(CommandSender sender, String[] args) {
-        if (COORD_TYPES.contains(type)) return coordHint(args.length);
-        return Collections.emptyList();
+        return COORD_TYPES.contains(type) ? coordHint(args.length) : List.of();
     }
 
     @Override
     protected boolean run(CommandSender sender, String[] args) {
-        if (!(sender instanceof Player player)) return false;
-        giveItem(sender, player, type, args, 1, false);
+        if (!(sender instanceof Player player)) {
+            Msg.send(sender, "\u00a7cOnly players can receive strike items.");
+            return true;
+        }
+        giveItem(sender, player, type, args, "/essential " + type);
         return true;
     }
 }

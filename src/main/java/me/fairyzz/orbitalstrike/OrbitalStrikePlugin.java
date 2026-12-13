@@ -16,6 +16,7 @@ import me.fairyzz.orbitalstrike.protect.ProtectionManager;
 import me.fairyzz.orbitalstrike.listeners.ChunkEaterPlaceListener;
 import me.fairyzz.orbitalstrike.listeners.ExplosionListener;
 import me.fairyzz.orbitalstrike.listeners.FishingRodListener;
+import me.fairyzz.orbitalstrike.listeners.GuiListener;
 import me.fairyzz.orbitalstrike.listeners.InteractListener;
 import me.fairyzz.orbitalstrike.listeners.TotemStasisListener;
 import me.fairyzz.orbitalstrike.updater.UpdateChecker;
@@ -71,6 +72,7 @@ public class OrbitalStrikePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TotemStasisListener(this), this);
         getServer().getPluginManager().registerEvents(new ExplosionListener(this), this);
         getServer().getPluginManager().registerEvents(new AccessListener(this), this);
+        getServer().getPluginManager().registerEvents(new GuiListener(this), this);
 
         getServer().getScheduler().runTaskLater(this, () -> updateChecker.sendConsoleUpdate(), 40L);
         getLogger().info("EssentialOB enabled — /activate " + pluginConfig.getActivationKey());
