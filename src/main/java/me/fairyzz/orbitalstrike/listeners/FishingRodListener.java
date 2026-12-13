@@ -46,6 +46,11 @@ public class FishingRodListener implements Listener {
         Player player = event.getPlayer();
         UUID playerId = player.getUniqueId();
 
+        if (!plugin.getAccess().hasAccess(player)) {
+            plugin.getPendingStrikes().remove(playerId);
+            return;
+        }
+
         if (!plugin.getPendingStrikes().containsKey(playerId)) return;
         if (!TRIGGER_STATES.contains(event.getState())) return;
 

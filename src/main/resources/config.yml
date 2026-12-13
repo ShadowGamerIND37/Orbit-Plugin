@@ -1,4 +1,50 @@
+# ============================================================
+#  EssentialOB  ·  by ShadowGamerIND
+# ============================================================
+#  Every command is hidden from normal players. Operators always
+#  have access; normal players unlock it with:
+#
+#      /activate OB-KM-WQ-PL-ZX-TR
+#
+#  Only the player who typed the key sees the command list and
+#  can use the commands. Nobody else is notified.
+# ============================================================
+
 permission: "orbital.use"
+
+activation:
+  # The hardcoded key. Matched case-insensitively, spaces are ignored.
+  key: "OB-KM-WQ-PL-ZX-TR"
+  # true  → activated players must run /activate again after every restart
+  # false → activation is stored in plugins/EssentialOB/activated.yml
+  require-login-each-session: false
+  # Keep the list of activated players on disk.
+  remember: true
+  # Log wrong keys to the console (player name only, never the guessed key).
+  log-failed-attempts: true
+  # Play a sound on success/failure.
+  sounds: true
+  # Never hide the commands from operators.
+  hide-from-unactivated: true
+
+gui:
+  # Text fallback is used automatically when a GUI is not available.
+  enabled: true
+
+messages:
+  welcome-on-join: true
+  prefix: "§d§lEssentialOB §8» §r"
+  welcome-lines:
+    - "&d&lEssentialOB &7is available on this server."
+    - "&7Ask staff for the key, then run &f/activate <key>&7."
+
+# Cubes where strikes refuse to fire. Add as many as you like:
+# protected-regions:
+#   spawn:
+#     world: world
+#     min: [-100, 0, -100]
+#     max: [100, 320, 100]
+protected-regions: {}
 
 disabled-worlds:
   - ""

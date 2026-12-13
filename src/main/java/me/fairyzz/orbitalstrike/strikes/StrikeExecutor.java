@@ -79,6 +79,9 @@ public class StrikeExecutor {
             player.sendMessage("§cOrbitals are disabled in this world");
             return;
         }
+        if (plugin.getProtection() != null && plugin.getProtection().denyIfProtected(player, target)) {
+            return;
+        }
 
         if (checkCooldown(player, type)) {
             return;
@@ -141,6 +144,9 @@ public class StrikeExecutor {
             player.sendMessage("§cOrbitals are disabled in this world");
             return;
         }
+        if (plugin.getProtection() != null && plugin.getProtection().denyIfProtected(player, target)) {
+            return;
+        }
 
         if (checkCooldown(player, "chunkeater")) return;
         setCooldown(player, "chunkeater");
@@ -155,6 +161,9 @@ public class StrikeExecutor {
         }
         if (cfg.isWorldDisabled(player.getWorld())) {
             player.sendMessage("§cOrbitals are disabled in this world");
+            return;
+        }
+        if (plugin.getProtection() != null && plugin.getProtection().denyIfProtected(player, player.getLocation())) {
             return;
         }
 

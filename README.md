@@ -1,120 +1,140 @@
-# OrbitalStrike Minecraft Plugin
+# EssentialOB
 
-A Plugin for **Minecraft 1.21 - 26.2** featuring Orbitals:
-###### Should work on any Spigot fork like Paper or Purpur  if not Message me on Discord or open a issue here
+**Minecraft 1.21 – 1.21.x** · Spigot / Paper / Purpur · by **ShadowGamerIND**
 
-- `/orbital nuke` → **Massive crater with 10 rings + center TNT**
-- `/orbital stab` → **Instant full-depth tunnel to bedrock**
-- `/orbital give [playername] [type]` | Gives other Players a Rod |
-- `/orbital dogs` → **50+ wolves ready to Help you**
-- `/orbital stasis [coords]` → **if you need a quick escape**
-- `/orbital totem [coords]` → **Totem of Undying that teleports you on pop**
-- `/orbital wither` → **Wither skulls rain from above for 30 seconds, tracking nearby players**
-- `/orbital chunkeater` → **Armorstand ready to destroy the whole Chunk**
----
+EssentialOB is an orbital-strike command suite for server operators **and** a
+key-activated VIP layer for normal players. Every command is hidden from players
+who have not proven they are allowed to see it.
 
-## Features
+```
+/activate OB-KM-WQ-PL-ZX-TR
+```
 
-| Feature | Description                                                                                     |
-|--------|-------------------------------------------------------------------------------------------------|
-| **Nuke Strike** | 10 rings + center, all TNT drops simultaneously from above, explodes **2 seconds after impact** |
-| **Stab Strike** | Instant tunnel straight down to bedrock                                                         |
-| **Dogs Strike** | Summons **50+ tamed wolves** with **Speed II + Strength II and Armor**                          |
-| **Wither Cannon** | Wither skulls from above for **30 seconds**, tracks the nearest player (never the caster)        |
-| **Totem Stasis** | Vanilla-looking **Totem stasis** — pops and teleports you to the coords you set                 |
-| **Chunkeater** | Powerful Armorstand that destroys a whole Chunk                                                 |
-| **One-Time Use** | Rod breaks after single use                                                                     |
-| **Fully Configurable** | `config.yml` for rings, yield, height, delay, TNT block damage                                  |
-| **Permission System** | `orbital.use` — easy with LuckPerms                                                             |
-| **No Cooldown** | Spam allowed (can crash or lag the Server)                                                      |
+Typing the key unlocks the **entire command surface for that player only**.
+Nobody else is told, nobody else can see the list, and nobody else can use the
+commands until they enter the key themselves.
 
 ---
 
-## Installation
+## The activation system
 
-1. Download `OrbitalStrike-1.7.0.jar`
-2. Place it in your `plugins/` folder
-3. Go into **"spigot.yml"** and set **"max-tnt-per-tick"** to **1000** else it might cause problems
-4. **Start the server**
-5. `plugins/OrbitalStrike/config.yml` is auto-generated
+| Rule | Behaviour |
+|------|-----------|
+| **Operators** | Full access, no key required (optional: `activation.requires-key-for-ops`) |
+| **Console** | Full access |
+| **Normal players** | Nothing at all — no tab-complete, no help entries, no `Unknown command` leaks |
+| **After `/activate <key>`** | The whole EssentialOB surface unlocks for that player only |
+| **Other players** | Never notified, never see the command list, never see the activation messages |
+| **Persistence** | Stored in `plugins/EssentialOB/activated.yml` and survives restarts |
+| **Sessions** | Optional re-login requirement per restart (`activation.require-login-each-session`) |
+
+Wrong keys are rejected silently (plus an optional console log that never stores
+what the player guessed).
 
 ---
 
 ## Commands
 
-| Command | Description |
-|--------|-------------|
-| `/orbital nuke` | Gives you a **Nuke Rod** |
-| `/orbital stab` | Gives you a **Stab Rod** |
-| `/orbital dogs` | Gives you a **Dog Rod** |
-| `/orbital wither` | Gives you a **Wither Rod** |
-| `/orbital give [playername] [type]` | Gives other Players a Rod |
-| `/orbital stasis [coords]` | Gives you a **Stasis Rod** |
-| `/orbital totem [coords]` | Gives you a **Totem stasis** |
-| `/orbital chunkeater` | Gives you a **Chunkeater Armorstand** |
+All commands live behind the gate above.
 
-> **Permission:** `orbital.use`  
-> → Default: **OPs only**  
-> → Should work with any Perms Plugin
+| Command | Description |
+|---------|-------------|
+| `/activate <key>` | Unlock EssentialOB for yourself |
+| `/essential` | Open the command hub (GUI or text list) |
+| `/essential help` | Print every command you can use |
+| `/essential status` | Show your access state, activation and session |
+| `/essential <strike>` | Receive the matching strike rod |
+| `/essential stasis <x> <y> <z>` | Bind a stasis escape point |
+| `/essential totem <x> <y> <z>` | Bind a pop-teleports-you totem |
+| `/essential fire <strike>` | Cast a strike at your crosshair instead of using a rod |
+| `/essential give <player> <strike>` | Hand somebody a rod |
+| `/essential setrod <player> <strike>` | Staff-only rod delivery |
+| `/essential activate\|deactivate <player>` | Staff-only activation control |
+| `/essential reload` | Reload config + activations |
+| `/ondeactivate` | Lock EssentialOB again on your own account |
+| `/obadmin` | Staff tooling (`activate`, `deactivate`, `list`, `key`, `regions`, `reload`, `unlock`, `lock`) |
+
+### Strike types
+
+| Type | Effect |
+|------|--------|
+| `nuke` | Ringed orbital barrage with a centre charge |
+| `stab` | Instant tunnel down to bedrock |
+| `dogs` | A pack of armoured wolves that follow you |
+| `chunkeater` | Erase an entire chunk |
+| `stasis` | Bound teleport point, consumed on use |
+| `wither` | Skull rain that hunts nearby players |
+| `totem` | Totem of Undying that teleports you when it pops |
 
 ---
 
-## Configuration (`config.yml`)
+## Configuration
 
 ```yaml
-permission: "orbital.use"
+activation:
+  key: "OB-KM-WQ-PL-ZX-TR"      # the hardcoded key
+  require-login-each-session: false
+  remember: true
+  log-failed-attempts: true
+  sounds: true
+  hide-from-unactivated: true
 
-disabled-worlds:
-  - ""
+gui:
+  enabled: true
 
-cooldowns:
-  enabled: false
-  nuke: 300
-  stab: 120
-  dogs: 180
-  chunkeater: 600
-  stasis: 240
-  wither: 240
-  totem: 240
+protected-regions: {}            # named cubes where strikes refuse to fire
+
+# protected-regions:
+#   spawn:
+#     world: world
+#     min: [-100, 0, -100]
+#     max: [100, 320, 100]
+
+strikes:
+  nuke:     { enabled: true }
+  stab:     { enabled: true }
+  dogs:     { enabled: true }
+  chunkeater: { enabled: true }
+  stasis:   { enabled: true }
+  wither:   { enabled: true }
+  totem:    { enabled: true }
 
 rod:
   distance: 100
   throw-rod: true
-
-nuke:
-  rings: 10
-  height: 15
-  yield: 6.0
-  tnt-per-ring-base: 40
-  tnt-per-ring-increase: 2
-  fuse-ticks: 160
-  center-tnt: true
-  Animated-rings: true
-  damaged-rings: true
-  break-blocks: true   # false = damages players, not blocks
-
-stab:
-  yield: 4.0
-  break-blocks: true   # false = damages players, not blocks
-
-dogs:
-  count: 50
-  radius: 5.0
-  effect-duration: 2400
-  effects:
-    - "SPEED:1"
-    - "STRENGTH:2"
-
-wither:
-  charged: false   # blue charged skulls
-  range: 8         # length of the rain (along where you look)
-  width: 8         # 1 = a line, same as range = a square
-  speed: 1.2       # skull travel speed
-  skulls: 3        # skulls spawned per burst
-  duration-ticks: 600  # how long it runs (20 ticks = 1s, 600 = 30s)
 ```
 
+Strike tuning (`nuke.*`, `stab.*`, `dogs.*`, `wither.*`) is unchanged from
+OrbitalStrike, so existing worlds keep their settings.
 
-<p align="center">
- <a href="https://discord.com/users/1092033992288653424" target="_blank"><img src="https://img.shields.io/badge/Discord-Juliaan.py-blue?style=for-the-badge&logo=discord" /></a>
-</p>
+---
+
+## Permissions
+
+| Node | Default | Meaning |
+|------|---------|---------|
+| `essentialob.use` | op | Use strikes (granting it also counts as staff access) |
+| `essentialob.give` | op | Give rods to other players |
+| `essentialob.admin` | op | Activation management, reload, protected regions |
+| `essentialob.op` | op | Explicit full access |
+| `orbital.use` / `orbital.give` | op | Legacy nodes, still honoured |
+
+Operators (`isOp()`) always have access regardless of permissions.
+
+---
+
+## Installation
+
+1. Drop `EssentialOB-2.0.0.jar` into `plugins/`.
+2. Set `max-tnt-per-tick` to `1000` in `spigot.yml`.
+3. Start the server — `plugins/EssentialOB/config.yml` is generated.
+4. Tell the people you want to have access the key: `OB-KM-WQ-PL-ZX-TR`.
+5. They run `/activate OB-KM-WQ-PL-ZX-TR` and `/essential` lists everything.
+
+## Notes
+
+- Strikes are private: no broadcasts, no titles, no join messages for anyone but
+  the acting player.
+- `/obadmin key` lets staff print the key when they need it.
+- `/ondeactivate` wipes your own activation.
+- Protected regions block strikes before a single TNT is spawned.

@@ -26,6 +26,7 @@ public class TotemStasisListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFatalDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
+        if (!plugin.getAccess().hasAccess(player)) return;
         if (player.getHealth() + player.getAbsorptionAmount() - event.getFinalDamage() > 0) return;
 
         ItemStack totem = findPoppingTotem(player);

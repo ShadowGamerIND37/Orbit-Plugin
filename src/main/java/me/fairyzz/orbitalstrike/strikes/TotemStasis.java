@@ -49,12 +49,16 @@ public class TotemStasis {
     }
 
     public void give(Player player, double x, double y, double z) {
+        if (player == null) return;
         ItemStack totem = create(player.getWorld().getName(), x, y, z);
+        if (totem == null) return;
         if (player.getInventory().getItemInOffHand().getType().isAir()) {
             player.getInventory().setItemInOffHand(totem);
-        } else {
-            Map<Integer, ItemStack> leftover = player.getInventory().addItem(totem);
-            leftover.values().forEach(drop -> player.getWorld().dropItemNaturally(player.getLocation(), drop));
+            return;
+        }
+        Map<Integer, ItemStack> leftover = player.getInventory().addItem(totem);
+        for (ItemStack drop : leftover.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), drop);
         }
     }
 
