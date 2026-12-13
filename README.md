@@ -7,7 +7,7 @@ key-activated VIP layer for normal players. Every command is hidden from players
 who have not proven they are allowed to see it.
 
 ```
-/activate OB-KM-WQ-PL-ZX-TR
+/activate
 ```
 
 Typing the key unlocks the **entire command surface for that player only**.
