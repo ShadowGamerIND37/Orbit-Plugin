@@ -14,8 +14,10 @@ import java.net.URL;
 
 public class UpdateChecker implements Listener {
 
-    private static final String GITHUB_REPO     = "xFairyzz/Orbitalstrike-Plugin";
-    private static final String CURRENT_VERSION = "v1.7.0";
+    private static final String GITHUB_REPO     = "ShadowGamerIND37/Orbit-Plugin";
+    private static final String CURRENT_VERSION = "v2.0.0";
+
+    private static final String UPGRADE_URL = "https://github.com/ShadowGamerIND37/Orbit-Plugin";
 
     private final OrbitalStrikePlugin plugin;
     private boolean hasUpdate     = false;
@@ -36,7 +38,7 @@ public class UpdateChecker implements Listener {
                 conn.setReadTimeout(5000);
 
                 if (conn.getResponseCode() != 200) {
-                    plugin.getLogger().warning("[OrbitalStrike] GitHub API ERROR: HTTP " + conn.getResponseCode());
+                    plugin.getLogger().warning("[EssentialOB] GitHub API ERROR: HTTP " + conn.getResponseCode());
                     return;
                 }
 
@@ -57,7 +59,7 @@ public class UpdateChecker implements Listener {
                     latestVersion = tagName;
                 }
             } catch (Exception e) {
-                plugin.getLogger().warning("[OrbitalStrike] Update-Check Failed: " + e.getMessage());
+                plugin.getLogger().warning("[EssentialOB] Update-Check Failed: " + e.getMessage());
             }
         });
     }
@@ -70,9 +72,9 @@ public class UpdateChecker implements Listener {
 
     public void notifyPlayer(Player player) {
         if (hasUpdate && player.isOp()) {
-            player.sendMessage("§c[OrbitalStrike] §fUpdate available! §cCurrent: "
+            player.sendMessage("§d[EssentialOB] §fUpdate available! §cCurrent: "
                     + CURRENT_VERSION + " -> §aLatest: " + latestVersion);
-            player.sendMessage("§cDownload: §fhttps://modrinth.com/plugin/orbitalstrike-plugin");
+            player.sendMessage("§cDownload: §f" + UPGRADE_URL);
         }
     }
 
@@ -80,7 +82,7 @@ public class UpdateChecker implements Listener {
         if (hasUpdate) {
             plugin.getLogger().warning("\u001B[31mUPDATE AVAILABLE! Current: "
                     + CURRENT_VERSION + " -> Latest: " + latestVersion + "\u001B[0m");
-            plugin.getLogger().warning("\u001B[31mDownload: https://modrinth.com/plugin/orbitalstrike-plugin\u001B[0m");
+            plugin.getLogger().warning("\u001B[31mDownload: " + UPGRADE_URL + "\u001B[0m");
         }
     }
 

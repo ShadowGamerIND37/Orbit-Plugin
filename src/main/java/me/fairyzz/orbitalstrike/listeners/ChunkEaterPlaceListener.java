@@ -15,10 +15,12 @@ import java.util.Objects;
 
 public class ChunkEaterPlaceListener implements Listener {
 
+    private final OrbitalStrikePlugin plugin;
     private final StrikeRodFactory    rodFactory;
     private final StrikeExecutor      executor;
 
     public ChunkEaterPlaceListener(OrbitalStrikePlugin plugin) {
+        this.plugin     = plugin;
         this.rodFactory = new StrikeRodFactory(plugin);
         this.executor   = new StrikeExecutor(plugin);
     }
@@ -29,6 +31,7 @@ public class ChunkEaterPlaceListener implements Listener {
 
         Player    player = event.getPlayer();
         if (player == null) return;
+        if (!plugin.getAccess().hasAccess(player)) return;
 
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType() != Material.ARMOR_STAND) {

@@ -1,15 +1,44 @@
-name: OrbitalStrike
-version: 1.7.0
+name: EssentialOB
+version: 2.0.0
 main: me.fairyzz.orbitalstrike.OrbitalStrikePlugin
+author: ShadowGamerIND
 api-version: 1.21
+description: Orbital strike command suite with key-gated access.
+website: https://github.com/ShadowGamerIND37/Orbit-Plugin
+
 commands:
-  orbital:
-    description: Get an orbital strike rod
-    usage: /orbital <chunkeater | nuke | stab | dogs | stasis | wither | totem | give>
-    permission: orbital.use
-    permission-message: §cYou don't have permission!
+  essential:
+    description: EssentialOB command hub — lists and runs every strike.
+    usage: /essential [strike|give|setrod|status|reload|help]
+    aliases: [eo, eob]
+  activate:
+    description: Unlock EssentialOB with the activation key.
+    usage: /activate <key>
+  ondeactivate:
+    description: Lock EssentialOB again on your account.
+    usage: /ondeactivate
+    aliases: [eodeactivate]
+  obadmin:
+    description: EssentialOB staff tooling for activations.
+    usage: /obadmin <activate|deactivate|list|key|reload|unlock|lock>
+    aliases: [eoadmin]
+
 permissions:
+  essentialob.use:
+    description: Use the EssentialOB strikes.
+    default: op
+  essentialob.give:
+    description: Give strike rods to other players.
+    default: op
+  essentialob.admin:
+    description: Full EssentialOB administration.
+    default: op
+  essentialob.op:
+    description: Implicit full access (mirrors operator status).
+    default: op
   orbital.use:
+    description: Legacy node kept from OrbitalStrike.
     default: op
   orbital.give:
+    description: Legacy node kept from OrbitalStrike.
     default: op

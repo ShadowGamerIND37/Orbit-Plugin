@@ -34,6 +34,13 @@ public class InteractListener implements Listener {
         if (type == null) return;
 
         Player player = event.getPlayer();
+
+        // Strike rods only work for operators and key-activated players.
+        if (!plugin.getAccess().hasAccess(player)) {
+            event.setCancelled(true);
+            return;
+        }
+
         boolean throwRod = plugin.getPluginConfig().getBoolean("rod.throw-rod", true);
 
         if (type.equals("chunkeater")) return;
