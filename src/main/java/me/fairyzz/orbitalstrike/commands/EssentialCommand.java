@@ -115,7 +115,11 @@ public class EssentialCommand extends CommandBase {
         for (String line : commandLines(sender, staff)) Msg.raw(sender, line);
         Msg.raw(sender, "");
         Msg.raw(sender, "&8Strikes are private — other players never see your activations.");
-        if (!staff) Msg.raw(sender, "&8Your access ends when the server restarts unless sessions are enabled.");
+        if (!staff) {
+            Msg.raw(sender, plugin.getPluginConfig().isSessionRequired()
+                    ? "&8Access ends when the server restarts — run &f/activate <key>&8 again."
+                    : "&8Your activation is saved and returns automatically when you rejoin.");
+        }
         Msg.raw(sender, Msg.DIVIDER);
     }
 
@@ -132,15 +136,14 @@ public class EssentialCommand extends CommandBase {
         lines.add("&8▸ &f/essential give <player> <strike> &8— &7hand a rod to somebody else");
         if (staff) {
             lines.add("&8▸ &f/essential setrod <player> <strike> &8— &7staff-only rod delivery");
-            lines.add("&8▸ &f/essential activate <player> &8— &7activate someone else with the key");
-            lines.add("&8▸ &f/essential deactivate <player> &8— &7revoke somebody's activation");
-            lines.add("&8▸ &f/essential list &8— &7show every activated player");
-            lines.add("&8▸ &f/essential reload &8— &7reload config & activations");
+            lines.add("&8▸ &f/obadmin activate|deactivate <player> &8— &7manage access");
+            lines.add("&8▸ &f/obadmin list|key|regions|reload &8— &7inspect & maintain");
+            lines.add("&8▸ &f/obadmin unlock|lock &8— &7open or close your session");
         }
         lines.add("");
         lines.add("&7&lAccess");
         lines.add("&8▸ &f/activate <key> &8— &7unlock EssentialOB for yourself");
-        lines.add("&8▸ &f/essential &8— &7open this list as a GUI");
+        lines.add("&8▸ &f/essential &8— &7open the clickable menu");
         lines.add("&8▸ &f/essential status &8— &7see your access state");
         lines.add("&8▸ &f/ondeactivate &8— &7lock EssentialOB again on this account");
         return lines;
@@ -163,7 +166,7 @@ public class EssentialCommand extends CommandBase {
     protected List<String> tab(CommandSender sender, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("help", "gui", "status"));
+            out.addAll(List.of("help", "gui", "status", "fire", "give"));
             if (plugin.getAccess().isStaff(sender)) {
                 out.addAll(List.of("reload", "list", "activate", "deactivate", "setrod"));
             }

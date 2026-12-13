@@ -8,7 +8,11 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 /**
- * {@code /essential give <player> <strike> [x y z]} and the staff-only {@code /essential setrod}.
+ * {@code /essential give <player> <strike> [x y z]} and the staff-only
+ * {@code /essential setrod <player> <strike> [x y z]}.
+ *
+ * <p>Activated players may use {@code give}; {@code setrod} always requires
+ * {@code essentialob.admin} or operator status.
  */
 public class GiveCommand extends CommandBase {
 
@@ -33,13 +37,19 @@ public class GiveCommand extends CommandBase {
 
     @Override
     protected String extraPermission() {
-        return staffOnly ? "essentialob.admin" : "essentialob.give";
+        return staffOnly ? "essentialob.admin" : null;
+    }
+
+    /** Rod delivery to other players is a normal perk of activation; setrod stays staff-only. */
+    @Override
+    protected boolean activationGrantsPermission() {
+        return !staffOnly;
     }
 
     @Override
     protected boolean run(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            Msg.send(sender, "§7Usage: §f" + usage());
+            Msg.send(sender, "\u00a77Usage: \u00a7f" + usage());
             return true;
         }
         Player target = targetPlayer(sender, args[0]);
@@ -47,22 +57,25 @@ public class GiveCommand extends CommandBase {
 
         String type = args[1].toLowerCase();
         if (!isKnownStrike(type)) {
-            Msg.send(sender, "§cUnknown strike type: §f" + args[1]);
+            Msg.send(sender, "\u00a7cUnknown strike type: \u00a7f" + args[1]);
             return true;
         }
 
-        giveItem(sender, target, type, args, 2, true);
+        String[] leftover = new String[args.length - 2];
+        System.arraycopy(args, 2, leftover, 0, leftover.length);
+        String prefix = (staffOnly ? "/essential setrod <player> " : "/essential give <player> ") + type;
+        giveItem(sender, target, type, leftover, prefix);
+
+        if (sender != target && !staffOnly && !sender.hasPermission("essentialob.admin")) {
+            Msg.send(target, "\u00a77You received an EssentialOB item from \u00a7f" + sender.getName() + "\u00a77.");
+        }
         return true;
     }
 
     @Override
     protected List<String> tab(CommandSender sender, String[] args) {
-        if (args.length == 1) {
-            return onlinePlayerNames();
-        }
-        if (args.length == 2) {
-            return enabledStrikes();
-        }
+        if (args.length == 1) return onlinePlayerNames();
+        if (args.length == 2) return enabledStrikes();
         if (args.length >= 3 && COORD_TYPES.contains(args[1].toLowerCase())) {
             return coordHint(args.length - 2);
         }
