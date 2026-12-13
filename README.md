@@ -131,6 +131,55 @@ Operators (`isOp()`) always have access regardless of permissions.
 4. Tell the people you want to have access the key: `OB-KM-WQ-PL-ZX-TR`.
 5. They run `/activate OB-KM-WQ-PL-ZX-TR` and `/essential` lists everything.
 
+---
+
+## Building
+
+### GitHub Actions (recommended — no local setup)
+
+Every push builds the jar automatically; nothing needs to be installed locally.
+
+| Workflow | Trigger | Result |
+|----------|---------|--------|
+| **Build** (`.github/workflows/build.yml`) | pushes, pull requests, manual run | `EssentialOB-<version>` artifact under the run's **Artifacts** |
+| **Release** (`.github/workflows/release.yml`) | pushing a `v*` tag or publishing a release | jar attached to the GitHub release |
+
+To get a jar:
+
+1. Open the **Actions** tab → **Build** → pick the latest run.
+2. Download **`EssentialOB-2.0.0`** from the *Artifacts* section at the bottom.
+3. Unzip it and drop the jar into `plugins/`.
+
+To cut a release with an attached jar:
+
+```bash
+git tag v2.0.1
+git push origin v2.0.1
+```
+
+### Local Maven build
+
+Requires **JDK 21** and Maven 3.9+.
+
+```bash
+mvn clean package
+# → target/EssentialOB-2.0.0.jar
+```
+
+The build pulls `spigot-api` from `hub.spigotmc.org` (`groups/public`) and falls
+back to the PaperMC mirror if that host is unreachable.
+
+## Continuous integration
+
+```
+.github/workflows/
+├── build.yml     # compile + verify + upload artifact
+└── release.yml   # build + attach jar to a GitHub release
+```
+
+Both workflows use Temurin JDK 21 with the Maven cache enabled, so runs finish in
+about 20–35 seconds.
+
 ## Notes
 
 - Strikes are private: no broadcasts, no titles, no join messages for anyone but
